@@ -1,56 +1,71 @@
 @api = http://127.0.0.1:4000/api
 
-### Server (200)
+### Health (200)
 GET {{api}}/health
 
-### Ảnh Lab 5 – Danh sách 32 sản phẩm (200)
-GET {{api}}/products
-
-### Tìm và lọc iPhone (200)
-GET {{api}}/products?keyword=iPhone&category=iPhone
-
-### Chi tiết iPad 128 GB (200)
-GET {{api}}/products/13
-
-### Ảnh Lab 5 – Thêm cấu hình iPhone dùng để thử (201)
-# @name newProduct
-POST {{api}}/products
-Content-Type: application/json
-
-{"name":"iPhone 16","details":"256 GB – cấu hình thử","category":"iPhone","price":27999000,"stock":3,"image":"/images/apple/iphone-16.webp"}
-
-### Dữ liệu sai (400)
-POST {{api}}/products
-Content-Type: application/json
-
-{"name":"","price":-1}
-
-### Sửa giá sản phẩm thử (200)
-PUT {{api}}/products/{{newProduct.response.body.$.id}}
-Content-Type: application/json
-
-{"price":26999000}
-
-### Cập nhật kho (200)
-PATCH {{api}}/products/{{newProduct.response.body.$.id}}/stock
-Content-Type: application/json
-
-{"stock":5}
-
-### Cập nhật kho sai (400)
-PATCH {{api}}/products/{{newProduct.response.body.$.id}}/stock
-Content-Type: application/json
-
-{"stock":-1}
-
-### Bốn danh mục (200)
+### 4 danh mục (200)
 GET {{api}}/categories
 
-### Ảnh Lab 5 – Xóa sản phẩm thử (204)
-DELETE {{api}}/products/{{newProduct.response.body.$.id}}
+### Ảnh 1 – iMeoShop: sắp xếp và phân trang (200, 32 sản phẩm, 8 trang)
+GET {{api}}/products?page=1&limit=4&sort=price_asc
 
-### Kiểm tra sau xóa (404)
-GET {{api}}/products/{{newProduct.response.body.$.id}}
+### Tìm iPhone (200)
+GET {{api}}/products?keyword=iPhone
 
-### URL sai (404)
-GET {{api}}/xyz
+### Lọc danh mục iPad (200)
+GET {{api}}/products?categoryId=2
+
+### Kiểm tra query (400)
+GET {{api}}/products?sort=abc&page=0
+
+### Ảnh 2 – iMeoShop: 3 lỗi theo trường (400)
+POST {{api}}/products
+Content-Type: application/json
+
+{"name":"A","price":-1}
+
+### Sai danh mục (400)
+POST {{api}}/products
+Content-Type: application/json
+
+{"name":"Cấu hình iPhone thử","price":24999000,"categoryId":99}
+
+### Xem tồn kho iPhone 16
+GET {{api}}/products/8
+
+### Ảnh 3 – iMeoShop: đặt 2 iPhone 16 và 1 iPad (201, tổng 59.997.000 đồng)
+# @name createOrder
+POST {{api}}/orders
+Content-Type: application/json
+
+{"customerName":"Khách thử","phone":"0901234567","address":"12 Đường Thử, Bình Dương","items":[{"productId":8,"quantity":2},{"productId":13,"quantity":1}]}
+
+### Ảnh 4 – iMeoShop: đặt 50 iPhone Air (409)
+POST {{api}}/orders
+Content-Type: application/json
+
+{"customerName":"Khách thử","phone":"0901234567","address":"12 Đường Thử, Bình Dương","items":[{"productId":4,"quantity":50}]}
+
+### Xem lại tồn kho iPhone Air
+GET {{api}}/products/4
+
+### Xóa sản phẩm đã có trong đơn (409)
+DELETE {{api}}/products/8
+
+### BTVN 1 – Lọc đơn chờ xác nhận
+GET {{api}}/orders?status=pending
+
+### BTVN 2 – Đổi trạng thái đơn vừa tạo
+PATCH {{api}}/orders/{{createOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{"status":"confirmed"}
+
+### BTVN 3 – Hủy đơn và hoàn tồn kho
+PATCH {{api}}/orders/{{createOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{"status":"cancelled"}
+
+### Xem lại tồn kho iPad
+GET {{api}}/products/13

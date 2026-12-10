@@ -1,1 +1,19 @@
-{"name":"shop-mini-server","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"node --watch --env-file=.env src/server.js","start":"node --env-file=.env src/server.js"},"dependencies":{"cors":"^2.8.5","express":"^5.1.0"}}
+{
+  "name": "shop-mini-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file=.env src/server.js",
+    "start": "node --env-file=.env src/server.js",
+    "dev:toy": "node --watch --env-file=.env final-project/src/server.js",
+    "start:toy": "node --env-file=.env final-project/src/server.js",
+    "toy:admin": "node --env-file=.env final-project/src/create-admin.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "mysql2": "^3.26.5",
+    "zod": "^4.6.7"
+  }
+}

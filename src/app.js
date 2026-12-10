@@ -1,27 +1,28 @@
 import express from "express";
 import cors from "cors";
+import { z } from "zod";
 import productRoutes from "./routes/product.routes.js";
-import { products } from "./data/products.js";
+import categoryRoutes from "./routes/category.routes.js";
+import orderRoutes from "./routes/order.routes.js";
+import { errorHandler, notFound } from "./middlewares/errorHandler.js";
+
+// Thông báo lỗi kiểm tra dữ liệu bằng tiếng Việt
+z.config(z.locales.vi());
 
 const app = express();
+
 app.use(cors());
 app.use(express.json());
 
-app.get("/api/health", (_req, res) => {
+app.get("/api/health", (req, res) => {
   res.json({ status: "ok", time: new Date().toISOString() });
 });
+
 app.use("/api/products", productRoutes);
-app.get("/api/categories", (_req, res) => {
-  res.json([...new Set(products.map((product) => product.category))]);
-});
-app.use((req, res) => {
-  res.status(404).json({ message: `Không tìm thấy ${req.method} ${req.originalUrl}` });
-});
-app.use((err, _req, res, next) => {
-  if (err.type === "entity.parse.failed") {
-    return res.status(400).json({ message: "JSON không hợp lệ" });
-  }
-  return next(err);
-});
+app.use("/api/categories", categoryRoutes);
+app.use("/api/orders", orderRoutes);
+
+app.use(notFound); // sau tất cả route
+app.use(errorHandler); // luôn đặt cuối cùng
 
 export default app;

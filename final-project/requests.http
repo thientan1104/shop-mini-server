@@ -1,0 +1,87 @@
+@api = http://localhost:4001/api
+
+### Kiểm tra backend
+GET {{api}}/health
+
+### Danh mục
+GET {{api}}/categories
+
+### Lọc sản phẩm công khai, xác nhận không có costPrice
+GET {{api}}/products?category=lap-rap&ageMonths=72&minPrice=150000&maxPrice=250000
+
+### Tạo tài khoản thử, dùng email khác nếu đã đăng ký
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{"fullName":"Khách thử","email":"lab6@example.test","password":"lab6-test-password"}
+
+### Đăng nhập khách hàng
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{"email":"lab6@example.test","password":"lab6-test-password"}
+
+### Lưu địa chỉ
+# @name address
+POST {{api}}/addresses
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{"recipientName":"Khách thử","phone":"0901234567","addressLine":"12 Đường Thử","ward":"Phường thử","province":"Bình Dương","isDefault":true}
+
+### Đặt số lượng trong giỏ
+PUT {{api}}/cart/items/1
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{"quantity":2}
+
+### Đặt đơn COD
+# @name order
+POST {{api}}/orders
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{"addressId":{{address.response.body.$.id}}}
+
+### Xem lại đơn
+GET {{api}}/orders/{{order.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Đăng nhập quản trị, điền tài khoản đã tạo trên máy
+# @name admin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{"email":"admin@example.test","password":"DIEN_MAT_KHAU_TREN_MAY"}
+
+### Tạo danh mục thử
+# @name category
+POST {{api}}/admin/categories
+Authorization: Bearer {{admin.response.body.$.token}}
+Content-Type: application/json
+
+{"name":"Danh mục thử","slug":"danh-muc-thu"}
+
+### Xem danh mục vừa tạo
+GET {{api}}/admin/categories/{{category.response.body.$.id}}
+Authorization: Bearer {{admin.response.body.$.token}}
+
+### Sửa danh mục thử
+PATCH {{api}}/admin/categories/{{category.response.body.$.id}}
+Authorization: Bearer {{admin.response.body.$.token}}
+Content-Type: application/json
+
+{"name":"Danh mục đã sửa"}
+
+### Xóa danh mục thử
+DELETE {{api}}/admin/categories/{{category.response.body.$.id}}
+Authorization: Bearer {{admin.response.body.$.token}}
+
+### Hủy đơn mẫu và hoàn tồn
+PATCH {{api}}/admin/orders/{{order.response.body.$.id}}/status
+Authorization: Bearer {{admin.response.body.$.token}}
+Content-Type: application/json
+
+{"status":"cancelled"}
