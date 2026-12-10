@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS shopmini CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE shopmini;
+CREATE DATABASE IF NOT EXISTS imeoshop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE imeoshop;
 
 CREATE TABLE categories (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -8,6 +8,7 @@ CREATE TABLE categories (
 CREATE TABLE products (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(200) NOT NULL,
+  details VARCHAR(200) NOT NULL DEFAULT '',
   price INT UNSIGNED NOT NULL,
   image_url VARCHAR(500),
   description TEXT,

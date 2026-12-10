@@ -4,10 +4,11 @@ function nonNegativeInteger(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }
 
-function validProduct({ name, price, category, stock }) {
+function validProduct({ name, price, category, stock, details, image, description }) {
   return typeof name === "string" && name.trim() !== "" &&
     typeof category === "string" && category.trim() !== "" &&
-    nonNegativeInteger(price) && nonNegativeInteger(stock);
+    nonNegativeInteger(price) && nonNegativeInteger(stock) &&
+    typeof details === "string" && typeof image === "string" && typeof description === "string";
 }
 
 function productIndex(id) {
@@ -44,8 +45,8 @@ export function getById(req, res) {
 
 export function create(req, res) {
   if (!objectBody(req.body)) return invalidProduct(res);
-  const { name, price, category, stock = 0 } = req.body;
-  const product = { name, price, category, stock };
+  const { name, price, category, stock = 0, details = "", image = "", description = "" } = req.body;
+  const product = { name, price, category, stock, details, image, description };
   if (!validProduct(product)) return invalidProduct(res);
 
   const created = { id: generateId(), ...product };
@@ -60,7 +61,7 @@ export function update(req, res) {
 
   const previous = products[index];
   const updated = { ...previous };
-  for (const field of ["name", "price", "category", "stock"]) {
+  for (const field of ["name", "price", "category", "stock", "details", "image", "description"]) {
     if (Object.hasOwn(req.body, field)) updated[field] = req.body[field];
   }
   if (!validProduct(updated)) return invalidProduct(res);

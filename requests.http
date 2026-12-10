@@ -1,61 +1,56 @@
-@baseUrl = http://localhost:4000
+@api = http://127.0.0.1:4000/api
 
 ### Server (200)
-GET {{baseUrl}}/api/health
+GET {{api}}/health
 
-### Danh sách (200)
-GET {{baseUrl}}/api/products
+### Ảnh Lab 5 – Danh sách 32 sản phẩm (200)
+GET {{api}}/products
 
-### Tìm theo tên và danh mục (200)
-GET {{baseUrl}}/api/products?keyword=thun&category=Th%E1%BB%9Di%20trang
+### Tìm và lọc iPhone (200)
+GET {{api}}/products?keyword=iPhone&category=iPhone
 
-### Chi tiết (200)
-GET {{baseUrl}}/api/products/2
+### Chi tiết iPad 128 GB (200)
+GET {{api}}/products/13
 
-### Thêm sản phẩm (201) — ảnh nộp
-POST {{baseUrl}}/api/products
+### Ảnh Lab 5 – Thêm cấu hình iPhone dùng để thử (201)
+# @name newProduct
+POST {{api}}/products
 Content-Type: application/json
 
-{"name":"Mũ lưỡi trai","price":99000,"category":"Phụ kiện","stock":30}
+{"name":"iPhone 16","details":"256 GB – cấu hình thử","category":"iPhone","price":27999000,"stock":3,"image":"/images/apple/iphone-16.webp"}
 
-### Thêm sai (400)
-POST {{baseUrl}}/api/products
+### Dữ liệu sai (400)
+POST {{api}}/products
 Content-Type: application/json
 
-{"name":"","price":-5}
+{"name":"","price":-1}
 
-### Cập nhật (200)
-PUT {{baseUrl}}/api/products/1
+### Sửa giá sản phẩm thử (200)
+PUT {{api}}/products/{{newProduct.response.body.$.id}}
 Content-Type: application/json
 
-{"price":135000,"stock":10}
+{"price":26999000}
 
-### Cập nhật giá âm (400)
-PUT {{baseUrl}}/api/products/1
-Content-Type: application/json
-
-{"price":-1}
-
-### Cập nhật tồn kho (200)
-PATCH {{baseUrl}}/api/products/1/stock
+### Cập nhật kho (200)
+PATCH {{api}}/products/{{newProduct.response.body.$.id}}/stock
 Content-Type: application/json
 
 {"stock":5}
 
-### Cập nhật tồn kho âm (400)
-PATCH {{baseUrl}}/api/products/1/stock
+### Cập nhật kho sai (400)
+PATCH {{api}}/products/{{newProduct.response.body.$.id}}/stock
 Content-Type: application/json
 
 {"stock":-1}
 
-### Danh mục không trùng (200)
-GET {{baseUrl}}/api/categories
+### Bốn danh mục (200)
+GET {{api}}/categories
 
-### Xóa (204) — ảnh nộp
-DELETE {{baseUrl}}/api/products/6
+### Ảnh Lab 5 – Xóa sản phẩm thử (204)
+DELETE {{api}}/products/{{newProduct.response.body.$.id}}
 
-### Xem lại sau xóa (404)
-GET {{baseUrl}}/api/products/6
+### Kiểm tra sau xóa (404)
+GET {{api}}/products/{{newProduct.response.body.$.id}}
 
 ### URL sai (404)
-GET {{baseUrl}}/api/xyz
+GET {{api}}/xyz
