@@ -1,5 +1,53 @@
 @api = http://127.0.0.1:4000/api
 
+@token = PASTE_CUSTOMER_TOKEN
+@adminToken = PASTE_ADMIN_TOKEN
+@orderId = 2
+
+### Lab 8 — chỉ dùng dữ liệu thử, thay email nếu đã có tài khoản
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{"fullName":"Khách thử","email":"client@example.test","password":"DemoLab8123"}
+
+### Đăng nhập rồi chép token vào biến tương ứng ở đầu tệp
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{"email":"client@example.test","password":"DemoLab8123"}
+
+### Hồ sơ
+GET {{api}}/auth/me
+Authorization: Bearer {{token}}
+
+### Đơn của tôi
+GET {{api}}/orders/my
+Authorization: Bearer {{token}}
+
+### Đơn khách khác trả 404
+GET {{api}}/orders/{{orderId}}
+Authorization: Bearer {{token}}
+
+### Chưa đăng nhập (401)
+POST {{api}}/products
+Content-Type: application/json
+
+{}
+
+### Khách thường (403), đổi sang adminToken để thử 201
+POST {{api}}/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"iPhone thử","price":12000000,"stock":3,"categoryId":1}
+
+### Đổi mật khẩu tài khoản thử
+PUT {{api}}/auth/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"oldPassword":"DemoLab8123","newPassword":"DemoLab8456"}
+
 ### Health (200)
 GET {{api}}/health
 
@@ -20,12 +68,14 @@ GET {{api}}/products?sort=abc&page=0
 
 ### Ảnh 2 – iMeoShop: 3 lỗi theo trường (400)
 POST {{api}}/products
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {"name":"A","price":-1}
 
 ### Sai danh mục (400)
 POST {{api}}/products
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {"name":"Cấu hình iPhone thử","price":24999000,"categoryId":99}
@@ -36,12 +86,14 @@ GET {{api}}/products/8
 ### Ảnh 3 – iMeoShop: đặt 2 iPhone 16 và 1 iPad (201, tổng 59.997.000 đồng)
 # @name createOrder
 POST {{api}}/orders
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {"customerName":"Khách thử","phone":"0901234567","address":"12 Đường Thử, Bình Dương","items":[{"productId":8,"quantity":2},{"productId":13,"quantity":1}]}
 
 ### Ảnh 4 – iMeoShop: đặt 50 iPhone Air (409)
 POST {{api}}/orders
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {"customerName":"Khách thử","phone":"0901234567","address":"12 Đường Thử, Bình Dương","items":[{"productId":4,"quantity":50}]}
@@ -51,18 +103,22 @@ GET {{api}}/products/4
 
 ### Xóa sản phẩm đã có trong đơn (409)
 DELETE {{api}}/products/8
+Authorization: Bearer {{adminToken}}
 
 ### BTVN 1 – Lọc đơn chờ xác nhận
 GET {{api}}/orders?status=pending
+Authorization: Bearer {{adminToken}}
 
 ### BTVN 2 – Đổi trạng thái đơn vừa tạo
 PATCH {{api}}/orders/{{createOrder.response.body.$.id}}/status
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {"status":"confirmed"}
 
 ### BTVN 3 – Hủy đơn và hoàn tồn kho
 PATCH {{api}}/orders/{{createOrder.response.body.$.id}}/status
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {"status":"cancelled"}

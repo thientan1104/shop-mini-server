@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "create-admin": "node --env-file=.env src/create-admin.js",
     "dev": "node --watch --env-file=.env src/server.js",
     "start": "node --env-file=.env src/server.js",
     "dev:toy": "node --watch --env-file=.env final-project/src/server.js",
@@ -11,8 +12,12 @@
     "toy:admin": "node --env-file=.env final-project/src/create-admin.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.26.5",
     "zod": "^4.6.7"
   }
