@@ -82,7 +82,7 @@ export async function findById(id, db = pool) {
   if (!order) return undefined;
 
   const [items] = await db.query(
-    `SELECT oi.product_id AS productId, p.name, oi.quantity, oi.unit_price AS unitPrice
+    `SELECT oi.product_id AS productId, p.name, p.image_url AS image, p.details, oi.quantity, oi.unit_price AS unitPrice
      FROM order_items oi JOIN products p ON p.id = oi.product_id
      WHERE oi.order_id = ?`,
     [id],
@@ -98,7 +98,7 @@ export async function findAll({ status }) {
       : `${sql} ORDER BY id DESC`,
     status ? [status] : [],
   );
-  return rows;
+  return withItems(rows);
 }
 
 export async function updateStatus(id, status) {
@@ -156,5 +156,19 @@ export async function findMine(id) {
     "SELECT id,total,status,created_at AS createdAt FROM orders WHERE user_id=? ORDER BY id DESC",
     [id],
   );
-  return rows;
+  return withItems(rows);
+}
+
+async function withItems(rows) {
+  if (!rows.length) return rows;
+  const [items] = await pool.query(
+    `SELECT oi.order_id AS orderId, oi.product_id AS productId, p.name, p.image_url AS image,
+            p.details, oi.quantity, oi.unit_price AS unitPrice
+     FROM order_items oi JOIN products p ON p.id = oi.product_id
+     WHERE oi.order_id IN (?) ORDER BY oi.order_id, oi.product_id`,
+    [rows.map(row => row.id)]
+  );
+  const orders = new Map(rows.map(row => [row.id, { ...row, items: [] }]));
+  for (const { orderId, ...item } of items) orders.get(orderId).items.push(item);
+  return [...orders.values()];
 }
